@@ -64,9 +64,9 @@ Item {
         RowLayout {
             Layout.fillWidth: true
             spacing: 14
-            Label { text: "CPU"; color: Theme.accent; font.pixelSize: 10 }
-            Label { text: "Memory"; color: Theme.info; font.pixelSize: 10 }
-            Label { text: "GPU"; color: Theme.gpu; font.pixelSize: 10 }
+            Label { text: "CPU"; color: Theme.accent; font.pixelSize: 13 }
+            Label { text: "Memory"; color: Theme.info; font.pixelSize: 13 }
+            Label { text: "GPU"; color: Theme.gpu; font.pixelSize: 13 }
             Item { Layout.fillWidth: true }
             Label { text: "Last 90 seconds"; color: Theme.muted; font.pixelSize: 9 }
         }
