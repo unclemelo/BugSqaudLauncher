@@ -25,9 +25,9 @@ Item {
             spacing: 14
             Repeater {
                 model: [
-                    { title: "Games in library", value: "0", note: "Add your first game", icon: "fa5s.gamepad" },
-                    { title: "Testing sessions", value: "0", note: "No active sessions", icon: "fa5s.clock" },
-                    { title: "Open bug reports", value: "0", note: "Nothing needs review", icon: "fa5s.bug" }
+                    { title: "Games in library", value: "0", note: "Add your first game", icon: "fa6s.gamepad" },
+                    { title: "Testing sessions", value: "0", note: "No active sessions", icon: "fa6s.clock" },
+                    { title: "Open bug reports", value: "0", note: "Nothing needs review", icon: "fa6s.bug" }
                 ]
                 delegate: Rectangle {
                     required property var modelData
@@ -115,7 +115,7 @@ Item {
                             Image {
                                 anchors.fill: parent
                                 source: !recentGame.artworkPath
-                                    ? appController.icon_source("fa5s.gamepad", Theme.accent.toString())
+                                    ? appController.icon_source("fa6s.gamepad", Theme.accent.toString())
                                     : (Qt.platform.os === "windows"
                                         ? "file:///" + recentGame.artworkPath.replace(/\\/g, "/")
                                         : "file://" + recentGame.artworkPath)
@@ -165,7 +165,7 @@ Item {
                         ColumnLayout {
                             anchors.centerIn: parent
                             spacing: 8
-                            Image { source: appController.icon_source("fa5s.gamepad", Theme.muted.toString()); width: 34; height: 34; Layout.alignment: Qt.AlignHCenter }
+                            Image { source: appController.icon_source("fa6s.gamepad", Theme.muted.toString()); width: 34; height: 34; Layout.alignment: Qt.AlignHCenter }
                             Label { text: "No games in your library yet."; color: Theme.muted; font.pixelSize: 10; Layout.alignment: Qt.AlignHCenter }
                         }
                     }
@@ -179,6 +179,7 @@ Item {
                             ? gameLibrary.launch_game(recentGame.gameId, "")
                             : pageRequest("Game Library")
                         background: Rectangle { radius: 5; color: Theme.accent }
+                        HoverHandler { cursorShape: Qt.PointingHandCursor }
                         contentItem: Text { text: parent.text; color: Theme.accentText; font.pixelSize: 11; font.bold: true; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                     }
                 }

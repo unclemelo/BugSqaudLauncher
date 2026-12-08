@@ -43,7 +43,27 @@ Item {
                 Label { text: bugReports.count + (bugReports.count === 1 ? " saved report" : " saved reports"); color: Theme.muted; font.pixelSize: 10 }
             }
             Item { Layout.fillWidth: true }
-            Button { text: "+  New report"; onClicked: createDialog.open() }
+            Button { 
+                text: "New report"
+                onClicked: createDialog.open() 
+                background: Rectangle {
+                    radius: 5
+                    color: Theme.raised
+                }
+                HoverHandler { cursorShape: Qt.PointingHandCursor }
+                contentItem: Row {
+                    spacing: 8
+                    anchors.centerIn: parent
+
+                    Text {
+                        text: "\uf067"
+                        font.family: "Font Awesome 6 Free Solid"
+                        color: Theme.accent
+                        font.pixelSize: 16
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+                }
+            }
         }
         RowLayout {
             Layout.fillWidth: true

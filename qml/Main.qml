@@ -7,8 +7,8 @@ import BugSquad 1.0
 
 ApplicationWindow {
     id: window
-    width: 1280
-    height: 800
+    width: 1920
+    height: 1080
     minimumWidth: 980
     minimumHeight: 640
     visible: true
@@ -16,7 +16,7 @@ ApplicationWindow {
     color: Theme.background
 
     property string currentPage: "Dashboard"
-    readonly property var pageNames: ["Dashboard", "Game Library", "Hardware", "Diagnostics", "Bug Reports", "Settings"]
+    readonly property var pageNames: ["Dashboard", "Game Library", "Hardware", "Diagnostics", "Bug Reports", "Sessions", "Settings"]
 
     RowLayout {
         anchors.fill: parent
@@ -43,6 +43,7 @@ ApplicationWindow {
                 Hardware { }
                 Diagnostics { }
                 BugReports { }
+                Sessions { }
                 Settings { }
             }
         }
