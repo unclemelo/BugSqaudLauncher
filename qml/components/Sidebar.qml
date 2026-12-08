@@ -11,7 +11,9 @@ Rectangle {
     color: Theme.surface
     implicitWidth: 216
 
+    
     ColumnLayout {
+        
         anchors.fill: parent
         anchors.margins: 13
         spacing: 5
@@ -42,12 +44,14 @@ Rectangle {
         }
         Repeater {
             model: [
-                { label: "Dashboard", iconName: "fa5s.home" },
-                { label: "Game Library", iconName: "fa5s.gamepad" },
-                { label: "Hardware", iconName: "fa5s.microchip" },
-                { label: "Diagnostics", iconName: "fa5s.stethoscope" },
-                { label: "Bug Reports", iconName: "fa5s.bug" }
+                { label: "Dashboard", iconName: "fa6s.house" },
+                { label: "Game Library", iconName: "fa6s.gamepad" },
+                { label: "Hardware", iconName: "fa6s.microchip" },
+                { label: "Diagnostics", iconName: "fa6s.stethoscope" },
+                { label: "Bug Reports", iconName: "fa6s.bug" },
+                { label: "Sessions", iconName: "fa6s.clock-rotate-left" }
             ]
+            
             delegate: NavigationButton {
                 required property var modelData
                 Layout.fillWidth: true
@@ -61,7 +65,7 @@ Rectangle {
         NavigationButton {
             Layout.fillWidth: true
             label: "Settings"
-            iconName: "fa5s.cog"
+            iconName: "fa6s.gear"
             selected: root.currentPage === label
             onClicked: root.pageSelected(label)
         }

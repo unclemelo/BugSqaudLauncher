@@ -30,14 +30,62 @@ Item {
                 Layout.preferredWidth: Math.min(220, Math.max(135, root.width * 0.18))
                 placeholderText: "Search logs"
                 onTextChanged: diagnosticsModel.set_search(text)
+                background: Rectangle {
+                    radius: 5
+                    color: Theme.raised
+                }
+                HoverHandler { cursorShape: Qt.IBeamCursor }
             }
             ComboBox {
                 id: levelFilter
                 model: ["All levels", "DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL", "LOG"]
                 onCurrentTextChanged: diagnosticsModel.set_level(currentText)
+                implicitHeight:32
+                background: Rectangle {
+                    radius: 5
+                    color: Theme.raised
+                    border.color: Theme.border
+                    border.width:1
+                }
+
+                contentItem: Text {
+                    leftPadding: 10
+                    rightPadding: 25
+                    text: levelFilter.displayText
+                    color: Theme.text
+                    font.pixelSize: 13
+                    verticalAlignment: Text.AlignVCenter
+                    elide: Text.ElideRight
+                }
+
+                delegate: ItemDelegate {
+                    width: levelFilter.width
+                    contentItem: Text {
+                        text: modelData
+                        color: Theme.text
+                        font.pixelSize: 13
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                    highlighted: levelFilter.highlightedIndex === index
+                }
             }
-            Button { text: "Select game logs…"; onClicked: logPicker.open() }
-            Button { text: "Clear"; enabled: diagnosticsModel.files.length > 0; onClicked: diagnosticsModel.clear_log_files() }
+            Button { 
+                text: "Select game logs…"
+                onClicked: logPicker.open()
+                background: Rectangle {
+                    radius: 5
+                    color: Theme.raised
+                }
+            }
+            Button { 
+                text: "Clear"
+                enabled: diagnosticsModel.files.length > 0
+                onClicked: diagnosticsModel.clear_log_files()
+                background: Rectangle {
+                    radius: 5
+                    color: Theme.raised
+                }
+            }
         }
 
         Rectangle {
@@ -58,9 +106,9 @@ Item {
                         anchors.fill: parent
                         anchors.leftMargin: 12
                         anchors.rightMargin: 12
-                        Label { text: "TIME"; color: Theme.muted; font.pixelSize: 9; Layout.preferredWidth: 178 }
-                        Label { text: "LEVEL"; color: Theme.muted; font.pixelSize: 9; Layout.preferredWidth: 82 }
-                        Label { text: "GAME LOG / ENTRY"; color: Theme.muted; font.pixelSize: 9; Layout.fillWidth: true }
+                        Label { text: "TIME"; color: Theme.muted; font.pixelSize: 16; Layout.preferredWidth: 178 }
+                        Label { text: "LEVEL"; color: Theme.muted; font.pixelSize: 16; Layout.preferredWidth: 82 }
+                        Label { text: "GAME LOG / ENTRY"; color: Theme.muted; font.pixelSize: 16; Layout.fillWidth: true }
                     }
                 }
                 ListView {
@@ -88,15 +136,15 @@ Item {
                             Label {
                                 text: level
                                 color: level === "ERROR" || level === "CRITICAL" ? Theme.danger : level === "WARNING" ? Theme.gpu : level === "DEBUG" ? Theme.info : level === "LOG" ? Theme.muted : Theme.accent
-                                font.pixelSize: 10
+                                font.pixelSize: 16
                                 font.bold: true
                                 Layout.preferredWidth: 82
                             }
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 spacing: 2
-                                Label { text: source; color: Theme.muted; font.pixelSize: 10; elide: Text.ElideRight; Layout.fillWidth: true }
-                                Label { id: logText; text: message; color: Theme.text; font.pixelSize: 11; wrapMode: Text.Wrap; Layout.fillWidth: true }
+                                Label { text: source; color: Theme.muted; font.pixelSize: 13; elide: Text.ElideRight; Layout.fillWidth: true }
+                                Label { id: logText; text: message; color: Theme.text; font.pixelSize: 16; wrapMode: Text.Wrap; Layout.fillWidth: true }
                             }
                         }
                     }

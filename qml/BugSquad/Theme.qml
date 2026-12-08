@@ -3,8 +3,8 @@ pragma Singleton
 import QtQuick
 
 QtObject {
-    readonly property string fontFamily: "IBM Plex Sans"
-    readonly property string monoFontFamily: "IBM Plex Mono"
+    readonly property string fontFamily: "Inter"
+    readonly property string monoFontFamily: "Inter"
     readonly property color background: "#12171D"
     readonly property color surface: "#1A2027"
     readonly property color raised: "#242C35"

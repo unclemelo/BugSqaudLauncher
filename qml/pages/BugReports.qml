@@ -43,7 +43,27 @@ Item {
                 Label { text: bugReports.count + (bugReports.count === 1 ? " saved report" : " saved reports"); color: Theme.muted; font.pixelSize: 10 }
             }
             Item { Layout.fillWidth: true }
-            Button { text: "+  New report"; onClicked: createDialog.open() }
+            Button { 
+                text: "New report"
+                onClicked: createDialog.open() 
+                background: Rectangle {
+                    radius: 5
+                    color: Theme.raised
+                }
+                HoverHandler { cursorShape: Qt.PointingHandCursor }
+                contentItem: Row {
+                    spacing: 8
+                    anchors.centerIn: parent
+
+                    Text {
+                        text: "\uf067"
+                        font.family: "Font Awesome 6 Free Solid"
+                        color: Theme.accent
+                        font.pixelSize: 16
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+                }
+            }
         }
         RowLayout {
             Layout.fillWidth: true
@@ -115,6 +135,34 @@ Item {
                         }
                         ComboBox {
                             id: statusCombo
+                            HoverHandler { cursorShape: Qt.PointingHandCursor }
+                            background: Rectangle {
+                                radius: 5
+                                color: Theme.raised
+                                border.color: Theme.border
+                                border.width: 1
+                            }
+
+                            contentItem:  Text {
+                                leftPadding: 10
+                                rightPadding: 25
+                                text: statusCombo.displayText
+                                color: Theme.text
+                                font.pixelSize: 13
+                                verticalAlignment: Text.AlignVCenter
+                                elide: Text.ElideRight
+                            }
+
+                            delegate: ItemDelegate {
+                                width: statusCombo.width
+                                contentItem: Text {
+                                    text: modelData
+                                    color: Theme.text
+                                    font.pixelSize: 13
+                                    verticalAlignment: Text.AlignVCenter
+                                }
+                                highlighted: statusCombo.highlightedIndex === index
+                            }
                             model: ["Open", "In Progress", "Resolved", "Won't Fix"]
                             currentIndex: Math.max(0, model.indexOf(root.selectedReport.status || "Open"))
                             onActivated: bugReports.set_status(root.selectedId, currentText)
@@ -147,9 +195,33 @@ Item {
                     RowLayout {
                         Layout.fillWidth: true
                         Item { Layout.fillWidth: true }
-                        Button { text: "Preview Markdown"; onClicked: previewDialog.open() }
-                        Button { text: "Export Markdown"; onClicked: exportDialog.open() }
-                        Button { text: "Delete"; onClicked: deleteDialog.open() }
+                        Button { 
+                            text: "Preview Markdown"
+                            HoverHandler { cursorShape: Qt.PointingHandCursor }
+                            background: Rectangle {
+                                radius: 5
+                                color: Theme.raised
+                            }
+                            onClicked: previewDialog.open() 
+                        }
+                        Button {
+                            text: "Export Markdown"
+                            HoverHandler { cursorShape: Qt.PointingHandCursor }
+                            background: Rectangle {
+                                radius: 5
+                                color: Theme.raised
+                            }
+                            onClicked: exportDialog.open()
+                        }
+                        Button {
+                            text: "Delete"
+                            HoverHandler { cursorShape: Qt.PointingHandCursor }
+                            background: Rectangle {
+                                radius: 5
+                                color: Theme.raised
+                            }
+                            onClicked: deleteDialog.open()
+                        }
                     }
                 }
             }

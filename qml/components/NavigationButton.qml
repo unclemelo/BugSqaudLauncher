@@ -7,6 +7,7 @@ Button {
     required property string label
     required property string iconName
     property bool selected: false
+    HoverHandler { cursorShape: Qt.PointingHandCursor }
     implicitHeight: 36
     hoverEnabled: true
     leftPadding: 14

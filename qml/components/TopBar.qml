@@ -18,11 +18,13 @@ Rectangle {
         Item { Layout.fillWidth: true }
         RowLayout {
             spacing: 14
-            Label { text: "CPU  " + hardwareMonitor.cpu_percent.toFixed(0) + "%"; color: Theme.muted; font.pixelSize: 10; font.family: Theme.monoFontFamily }
+            Label { text: "CPU  " + hardwareMonitor.cpu_percent.toFixed(0) + "%"; color: Theme.muted; font.pixelSize: 16; font.family: Theme.monoFontFamily }
             Rectangle { width: 1; height: 14; color: Theme.border }
-            Label { text: "RAM  " + hardwareMonitor.memory_percent.toFixed(0) + "%"; color: Theme.muted; font.pixelSize: 10; font.family: Theme.monoFontFamily }
+            Label { text: "RAM  " + hardwareMonitor.memory_percent.toFixed(0) + "%"; color: Theme.muted; font.pixelSize: 16; font.family: Theme.monoFontFamily }
+            Rectangle { width: 1; height: 14; color: Theme.border }
+            Label { text: "GPU  " + hardwareMonitor.gpu_percent.toFixed(0) + "%"; color: Theme.muted; font.pixelSize: 16; font.family: Theme.monoFontFamily }
         }
-        Rectangle { width: 1; height: 18; color: Theme.border }
+        //Rectangle { width: 1; height: 18; color: Theme.border }
         ToolButton {
             id: updateButton
             visible: appController.update_manager.supported
@@ -33,7 +35,7 @@ Rectangle {
             ToolTip.visible: hovered
             onClicked: appController.update_manager.check_and_install()
             contentItem: Image {
-                source: appController.icon_source("fa5s.download", Theme.muted.toString())
+                source: appController.icon_source("fa6s.download", Theme.muted.toString())
                 width: 16
                 height: 16
                 sourceSize: Qt.size(16, 16)

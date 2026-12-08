@@ -23,27 +23,80 @@ Item {
             TextField {
                 id: searchField
                 Layout.preferredWidth: 210
+                Layout.preferredHeight: 38
                 placeholderText: "Search games"
                 onTextChanged: gameLibrary.set_search(text)
+
+                background: Rectangle {
+                    radius: 5
+                    color: Theme.raised
+                }
+
+                HoverHandler { cursorShape: Qt.IBeamCursor }
             }
             ComboBox {
                 id: categoryFilter
-                Layout.preferredWidth: 150
+                Layout.preferredWidth: 160
+                padding: 5
                 model: gameLibrary.categories
                 onCurrentTextChanged: gameLibrary.set_category(currentText)
+
+                background: Rectangle {
+                    radius: 5
+                    color: Theme.raised
+                }
+
+                HoverHandler { cursorShape: Qt.PointingHandCursor }
             }
             Button {
                 text: "Import"
                 implicitHeight: 38
+                padding: 12
+
                 onClicked: storeImportMenu.open()
+
+                background: Rectangle {
+                    radius: 5
+                    color: Theme.raised
+                }
+
+                HoverHandler { cursorShape: Qt.PointingHandCursor }
             }
             Button {
-                text: "+  Add game"
+                text: "Add game"
                 implicitHeight: 38
+                padding: 12
+
                 onClicked: gameDialog.openForAdd()
-                background: Rectangle { radius: 5; color: Theme.accent }
-                contentItem: Text { text: parent.text; color: Theme.accentText; font.pixelSize: 11; font.bold: true; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; leftPadding: 12; rightPadding: 12 }
-            }
+
+                background: Rectangle {
+                    radius: 5
+                    color: Theme.accent
+                }
+
+                HoverHandler { cursorShape: Qt.PointingHandCursor }
+
+                contentItem: Row {
+                    spacing: 8
+                    anchors.centerIn: parent
+
+                    Text {
+                        text: "\uf067"
+                        font.family: "Font Awesome 6 Free Solid"
+                        color: Theme.accentText
+                        font.pixelSize: 11
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+
+                    Text {
+                        text: "Add game"
+                        color: Theme.accentText
+                        font.pixelSize: 11
+                        font.bold: true
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+                }
+            }            
         }
 
         GridView {

@@ -82,7 +82,7 @@ Rectangle {
             }
             Image {
                 anchors.centerIn: parent
-                source: appController.icon_source("fa5s.gamepad", Theme.accent.toString())
+                source: appController.icon_source("fa6s.gamepad", Theme.accent.toString())
                 width: 38
                 height: 38
                 visible: artworkImage.status !== Image.Ready
@@ -119,7 +119,7 @@ Rectangle {
                 onClicked: card.favoriteRequested(card.gameId)
                 background: Rectangle { color: Theme.background; radius: 4 }
                 contentItem: Image {
-                    source: appController.icon_source("fa5s.star", card.favorite ? Theme.accent.toString() : Theme.muted.toString())
+                    source: appController.icon_source("fa6s.star", card.favorite ? Theme.accent.toString() : Theme.muted.toString())
                     width: 16
                     height: 16
                     sourceSize: Qt.size(16, 16)
@@ -162,6 +162,7 @@ Rectangle {
                     model: [{ "id": "", "name": "Default launch" }].concat(card.profiles)
                     enabled: card.platform === ""
                     background: Rectangle { radius: 7; color: Theme.background; border.color: Theme.border }
+                    HoverHandler { cursorShape: Qt.PointingHandCursor }
                     contentItem: Text {
                         leftPadding: 9
                         text: profilePicker.displayText
@@ -177,6 +178,7 @@ Rectangle {
                     implicitHeight: 32
                     onClicked: card.launchRequested(card.gameId, profilePicker.currentValue)
                     background: Rectangle { radius: 7; color: enabled ? Theme.accent : Theme.raised }
+                    HoverHandler { cursorShape: Qt.PointingHandCursor }
                     contentItem: Text { text: parent.text; color: parent.enabled ? Theme.accentText : Theme.muted; font.pixelSize: 10; font.bold: true; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; leftPadding: 12; rightPadding: 12 }
                 }
             }
@@ -190,7 +192,8 @@ Rectangle {
                     implicitWidth: 34; implicitHeight: 30
                     padding: 6
                     background: Rectangle { radius: 4; color: parent.down ? Theme.border : (parent.hovered ? Theme.raised : "transparent") }
-                    contentItem: Image { source: appController.icon_source("fa5s.cog", Theme.muted.toString()); width: 18; height: 18; sourceSize: Qt.size(18, 18); fillMode: Image.PreserveAspectFit }
+                    HoverHandler { cursorShape: Qt.PointingHandCursor }
+                    contentItem: Image { source: appController.icon_source("fa6s.gear", Theme.muted.toString()); width: 18; height: 18; sourceSize: Qt.size(18, 18); fillMode: Image.PreserveAspectFit }
                 }
                 ToolButton {
                     ToolTip.text: "Edit game"
@@ -198,7 +201,8 @@ Rectangle {
                     implicitWidth: 34; implicitHeight: 30
                     padding: 6
                     background: Rectangle { radius: 4; color: parent.down ? Theme.border : (parent.hovered ? Theme.raised : "transparent") }
-                    contentItem: Image { source: appController.icon_source("fa5s.edit", Theme.muted.toString()); width: 18; height: 18; sourceSize: Qt.size(18, 18); fillMode: Image.PreserveAspectFit }
+                    HoverHandler { cursorShape: Qt.PointingHandCursor }
+                    contentItem: Image { source: appController.icon_source("fa6s.pen-to-square", Theme.muted.toString()); width: 18; height: 18; sourceSize: Qt.size(18, 18); fillMode: Image.PreserveAspectFit }
                 }
                 ToolButton {
                     ToolTip.text: "Remove from library"
@@ -206,6 +210,7 @@ Rectangle {
                     implicitWidth: 34; implicitHeight: 30
                     padding: 6
                     background: Rectangle { radius: 4; color: parent.down ? Theme.border : (parent.hovered ? Theme.raised : "transparent") }
+                    HoverHandler { cursorShape: Qt.PointingHandCursor }
                     contentItem: Image { source: appController.icon_source("fa6s.trash-can", Theme.muted.toString()); width: 18; height: 18; sourceSize: Qt.size(18, 18); fillMode: Image.PreserveAspectFit }
                 }
             }
