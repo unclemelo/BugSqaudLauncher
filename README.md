@@ -1,3 +1,8 @@
+<p align="left">
+  <a href="README.md">English</a> |
+  <a href="mt_README.md">Maltese</a>
+</p>
+
 <p align="center">
   <img src="assets/icons/bugsquadicon.png" alt="BugSqaudLauncher icon" width="112" height="112">
 </p>

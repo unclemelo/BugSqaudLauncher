@@ -7,9 +7,9 @@ import BugSquad 1.0
 
 ApplicationWindow {
     id: window
-    width: 1920
-    height: 1080
-    minimumWidth: 980
+    width: 1320
+    height: 640
+    minimumWidth: 1320
     minimumHeight: 640
     visible: true
     title: "BugSquadLauncher"

@@ -34,29 +34,33 @@ Rectangle {
             }
             ColumnLayout {
                 spacing: 1
-                Text { text: "BUGSQUAD"; color: Theme.text; font.pixelSize: 12; font.bold: true; font.letterSpacing: 0.7 }
-                Text { text: "GAME QA TOOLKIT"; color: Theme.muted; font.pixelSize: 8; font.letterSpacing: 1.0 }
+                Text { text: "BUGSQUAD"; color: Theme.text; font.pixelSize: 16; font.bold: true; font.letterSpacing: 0.7 }
+                Text { text: "GAME QA TOOLKIT"; color: Theme.muted; font.pixelSize: 13; font.letterSpacing: 1.0 }
             }
         }
         Label {
-            text: "TOOLS"; color: Theme.muted; font.pixelSize: 9; font.letterSpacing: 1.1
+            text: "TOOLS"; color: Theme.muted; font.pixelSize: 13; font.letterSpacing: 1.1
             Layout.leftMargin: 9; Layout.topMargin: 5; Layout.bottomMargin: 2
         }
         Repeater {
+            
             model: [
-                { label: "Dashboard", iconName: "fa6s.house" },
-                { label: "Game Library", iconName: "fa6s.gamepad" },
-                { label: "Hardware", iconName: "fa6s.microchip" },
-                { label: "Diagnostics", iconName: "fa6s.stethoscope" },
-                { label: "Bug Reports", iconName: "fa6s.bug" },
-                { label: "Sessions", iconName: "fa6s.clock-rotate-left" }
+                { label: "Dashboard", iconName: "fa6s.house", pixelSize: 16 },
+                { label: "Game Library", iconName: "fa6s.gamepad", pixelSize: 16 },
+                { label: "Hardware", iconName: "fa6s.microchip", pixelSize: 16 },
+                { label: "Diagnostics", iconName: "fa6s.stethoscope", pixelSize: 16 },
+                { label: "Bug Reports", iconName: "fa6s.bug", pixelSize: 16 },
+                { label: "Sessions", iconName: "fa6s.clock-rotate-left", pixelSize: 16 }
             ]
             
             delegate: NavigationButton {
                 required property var modelData
+
                 Layout.fillWidth: true
                 label: modelData.label
                 iconName: modelData.iconName
+                iconPixelSize: modelData.pixelSize
+
                 selected: root.currentPage === label
                 onClicked: root.pageSelected(label)
             }
@@ -70,6 +74,6 @@ Rectangle {
             onClicked: root.pageSelected(label)
         }
         Rectangle { Layout.fillWidth: true; height: 1; color: Theme.border; Layout.topMargin: 5; Layout.bottomMargin: 3 }
-        Label { text: "LOCAL QA WORKSPACE"; color: Theme.muted; font.pixelSize: 8; font.letterSpacing: 0.8; Layout.leftMargin: 8 }
+        Label { text: "LOCAL QA WORKSPACE"; color: Theme.muted; font.pixelSize: 13; font.letterSpacing: 0.8; Layout.leftMargin: 8 }
     }
 }

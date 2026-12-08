@@ -7,6 +7,7 @@ Button {
     required property string label
     required property string iconName
     property bool selected: false
+    property int iconPixelSize: 16
     HoverHandler { cursorShape: Qt.PointingHandCursor }
     implicitHeight: 36
     hoverEnabled: true
@@ -33,8 +34,8 @@ Button {
                 control.iconName,
                 control.selected ? Theme.accent.toString() : Theme.muted.toString()
             )
-            width: 16
-            height: 16
+            width: control.iconPixelSize
+            height: control.iconPixelSize
             fillMode: Image.PreserveAspectFit
             anchors.verticalCenter: parent.verticalCenter
         }

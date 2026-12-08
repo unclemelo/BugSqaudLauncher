@@ -40,7 +40,7 @@ Item {
             ColumnLayout {
                 spacing: 3
                 Label { text: "Bug reports"; color: Theme.text; font.pixelSize: 18; font.bold: true }
-                Label { text: bugReports.count + (bugReports.count === 1 ? " saved report" : " saved reports"); color: Theme.muted; font.pixelSize: 10 }
+                Label { text: bugReports.count + (bugReports.count === 1 ? " saved report" : " saved reports"); color: Theme.muted; font.pixelSize: 13 }
             }
             Item { Layout.fillWidth: true }
             Button { 
@@ -90,7 +90,7 @@ Item {
                         required property string status
                         required property string updated
                         width: reportList.width
-                        height: 66
+                        height: 80
                         radius: 4
                         color: root.selectedId === reportId ? Theme.raised : (index % 2 ? Theme.surface : Theme.background)
                         border.color: root.selectedId === reportId ? Theme.accent : "transparent"
@@ -102,15 +102,15 @@ Item {
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 spacing: 3
-                                Label { text: title; color: Theme.text; font.pixelSize: 11; font.bold: true; elide: Text.ElideRight; Layout.fillWidth: true }
-                                Label { text: (game || "Unassigned") + "  ·  " + severity; color: Theme.muted; font.pixelSize: 9; elide: Text.ElideRight; Layout.fillWidth: true }
-                                Label { text: status + "  ·  " + updated.substring(0, 10); color: Theme.muted; font.pixelSize: 9 }
+                                Label { text: title; color: Theme.text; font.pixelSize: 16; font.bold: true; elide: Text.ElideRight; Layout.fillWidth: true }
+                                Label { text: (game || "Unassigned") + "  ·  " + severity; color: Theme.muted; font.pixelSize: 13; elide: Text.ElideRight; Layout.fillWidth: true }
+                                Label { text: status + "  ·  " + updated.substring(0, 10); color: Theme.muted; font.pixelSize: 13 }
                             }
                         }
                         MouseArea { anchors.fill: parent; onClicked: root.selectReport(reportId) }
                     }
                     ScrollBar.vertical: ScrollBar { }
-                    Label { anchors.centerIn: parent; visible: bugReports.count === 0; text: "No reports yet.\nCreate one to record a bug."; color: Theme.muted; font.pixelSize: 11; horizontalAlignment: Text.AlignHCenter }
+                    Label { anchors.centerIn: parent; visible: bugReports.count === 0; text: "No reports yet.\nCreate one to record a bug."; color: Theme.muted; font.pixelSize: 16; horizontalAlignment: Text.AlignHCenter }
                 }
             }
 
@@ -131,7 +131,7 @@ Item {
                             Layout.fillWidth: true
                             spacing: 4
                             Label { text: root.selectedReport.title || ""; color: Theme.text; font.pixelSize: 16; font.bold: true; wrapMode: Text.WordWrap; Layout.fillWidth: true }
-                            Label { text: (root.selectedReport.game || "Unassigned") + "  ·  " + (root.selectedReport.severity || ""); color: Theme.muted; font.pixelSize: 10 }
+                            Label { text: (root.selectedReport.game || "Unassigned") + "  ·  " + (root.selectedReport.severity || ""); color: Theme.muted; font.pixelSize: 13 }
                         }
                         ComboBox {
                             id: statusCombo
@@ -186,8 +186,8 @@ Item {
                                     required property var modelData
                                     Layout.fillWidth: true
                                     spacing: 4
-                                    Label { text: modelData.heading; color: Theme.muted; font.pixelSize: 9; font.bold: true }
-                                    Label { text: modelData.body; color: Theme.text; font.pixelSize: 11; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+                                    Label { text: modelData.heading; color: Theme.muted; font.pixelSize: 16; font.bold: true }
+                                    Label { text: modelData.body; color: Theme.text; font.pixelSize: 13; wrapMode: Text.WordWrap; Layout.fillWidth: true }
                                 }
                             }
                         }
@@ -232,7 +232,7 @@ Item {
                 color: Theme.surface
                 border.color: Theme.border
                 radius: 6
-                Label { anchors.centerIn: parent; text: "Select a report or create a new one."; color: Theme.muted; font.pixelSize: 11 }
+                Label { anchors.centerIn: parent; text: "Select a report or create a new one."; color: Theme.muted; font.pixelSize: 13 }
             }
         }
     }
@@ -243,7 +243,7 @@ Item {
         modal: true
         anchors.centerIn: Overlay.overlay
         width: Math.min(560, root.width - 40)
-        height: Math.min(600, root.height - 32)
+        height: Math.min(600, root.height - 35)
         standardButtons: Dialog.Save | Dialog.Cancel
         onAccepted: {
             const created = bugReports.create_report(titleField.text, gameField.text, severityBox.currentText, descriptionField.text, stepsField.text, expectedField.text, actualField.text, "Open")
@@ -269,19 +269,19 @@ Item {
                 x: 12
                 width: createFormScroll.availableWidth - 24
                 spacing: 8
-                Label { text: "Title"; color: Theme.muted; font.pixelSize: 10 }
+                Label { text: "Title"; color: Theme.muted; font.pixelSize: 16 }
                 TextField { id: titleField; Layout.fillWidth: true; placeholderText: "Short, specific summary" }
-                Label { text: "Game (optional)"; color: Theme.muted; font.pixelSize: 10 }
+                Label { text: "Game (optional)"; color: Theme.muted; font.pixelSize: 16 }
                 TextField { id: gameField; Layout.fillWidth: true; placeholderText: "Game or build name" }
-                Label { text: "Severity"; color: Theme.muted; font.pixelSize: 10 }
+                Label { text: "Severity"; color: Theme.muted; font.pixelSize: 16 }
                 ComboBox { id: severityBox; model: ["Critical", "High", "Medium", "Low"]; currentIndex: 2 }
-                Label { text: "Description"; color: Theme.muted; font.pixelSize: 10 }
+                Label { text: "Description"; color: Theme.muted; font.pixelSize: 16 }
                 ScrollableTextArea { id: descriptionField; Layout.fillWidth: true; Layout.preferredHeight: 110; placeholderText: "What happened?" }
-                Label { text: "Steps to reproduce"; color: Theme.muted; font.pixelSize: 10 }
+                Label { text: "Steps to reproduce"; color: Theme.muted; font.pixelSize: 16 }
                 ScrollableTextArea { id: stepsField; Layout.fillWidth: true; Layout.preferredHeight: 100; placeholderText: "1. ..." }
-                Label { text: "Expected result"; color: Theme.muted; font.pixelSize: 10 }
+                Label { text: "Expected result"; color: Theme.muted; font.pixelSize: 16 }
                 ScrollableTextArea { id: expectedField; Layout.fillWidth: true; Layout.preferredHeight: 82 }
-                Label { text: "Actual result"; color: Theme.muted; font.pixelSize: 10 }
+                Label { text: "Actual result"; color: Theme.muted; font.pixelSize: 16 }
                 ScrollableTextArea { id: actualField; Layout.fillWidth: true; Layout.preferredHeight: 82 }
             }
         }
