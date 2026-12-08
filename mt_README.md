@@ -10,11 +10,6 @@
 <h1 align="center">BugSqaudLauncher</h1>
 
 <p align="center">
-  <a href="README.md"><img src="https://img.shields.io/badge/English-38424D?style=for-the-badge" alt="English"></a>
-  <a href="mt_README.md"><img src="https://img.shields.io/badge/Malti-DEFD17?style=for-the-badge" alt="Malti"></a>
-</p>
-
-<p align="center">
   Spazju tax-xogħol fuq id-desktop biex tniedi logħob tal-PC, timmonitorja l-hardware, u torganizza d-dijanjostika tal-QA.
 </p>
 
