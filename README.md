@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="https://discord.gg/Gq9uW9FxNW"><img src="https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&amp;logoColor=white" alt="Join the BugSquadLauncher Discord community"></a>
+  <a href="https://discord.gg/DkHjn2HMAZ"><img src="https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&amp;logoColor=white" alt="Join the BugSquadLauncher Discord community"></a>
 </p>
 
 <p align="center">

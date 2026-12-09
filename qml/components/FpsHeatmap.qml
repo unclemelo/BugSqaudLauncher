@@ -16,7 +16,7 @@ Item {
             Layout.fillWidth: true
             ColumnLayout {
                 spacing: 2
-                Label { text: "FPS heatmap"; color: Theme.text; font.pixelSize: 12; font.bold: true }
+                Label { text: "FPS heatmap"; color: Theme.text; font.pixelSize: 13; font.bold: true }
                 Label {
                     text: fpsHeatmap.has_data ? fpsHeatmap.status : "Frame-time distribution from a PresentMon capture"
                     color: Theme.muted
@@ -31,13 +31,13 @@ Item {
                 spacing: 12
                 ColumnLayout {
                     spacing: 0
-                    Label { text: fpsHeatmap.average_fps.toFixed(1); color: Theme.text; font.pixelSize: 13; font.bold: true }
-                    Label { text: "AVG FPS"; color: Theme.muted; font.pixelSize: 8 }
+                    Label { text: fpsHeatmap.average_fps.toFixed(1); color: Theme.text; font.pixelSize: 16; font.bold: true }
+                    Label { text: "AVG FPS"; color: Theme.muted; font.pixelSize: 13 }
                 }
                 ColumnLayout {
                     spacing: 0
-                    Label { text: fpsHeatmap.one_percent_low.toFixed(1); color: Theme.text; font.pixelSize: 13; font.bold: true }
-                    Label { text: "1% LOW"; color: Theme.muted; font.pixelSize: 8 }
+                    Label { text: fpsHeatmap.one_percent_low.toFixed(1); color: Theme.text; font.pixelSize: 16; font.bold: true }
+                    Label { text: "1% LOW"; color: Theme.muted; font.pixelSize: 13 }
                 }
             }
             Button {
