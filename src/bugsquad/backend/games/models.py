@@ -47,6 +47,31 @@ class GameSession:
 
 
 @dataclass(frozen=True, slots=True)
+class SessionEvent:
+    """One timestamped entry on a game session timeline."""
+
+    id: str
+    session_id: str
+    game_id: str
+    kind: str
+    occurred_at: str
+    process_id: int | None
+    exit_code: int | None
+    note: str
+
+
+@dataclass(frozen=True, slots=True)
+class QAMarker:
+    """A user-placed QA marker anchored to a game session."""
+
+    id: str
+    session_id: str
+    game_id: str
+    occurred_at: str
+    note: str
+
+
+@dataclass(frozen=True, slots=True)
 class ProcessInfo:
     process_id: int
     process_name: str

@@ -49,6 +49,7 @@ context.setContextProperty("hardwareMonitor", controller.hardware_monitor)
 context.setContextProperty("fpsHeatmap", controller.fps_heatmap)
 context.setContextProperty("diagnosticsModel", controller.diagnostics)
 context.setContextProperty("bugReports", controller.bug_reports)
+context.setContextProperty("sessionTimeline", controller.session_timeline)
 engine.load(QUrl.fromLocalFile(str(qml)))
 assert engine.rootObjects(), f"Failed to load {qml}"
 controller.shutdown()

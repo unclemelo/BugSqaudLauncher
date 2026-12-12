@@ -10,8 +10,10 @@ from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 
 import psutil
+from loguru import logger
 from PySide6.QtCore import QThread, Signal
 
+from bugsquad.backend.diagnostics import crash_detector
 from bugsquad.backend.games.models import Game, GameSession, ProcessInfo, RunningGame
 from bugsquad.database.game_repository import GameRepository
 
@@ -36,6 +38,7 @@ class ProcessManager(QThread):
 
     process_updated = Signal(object)
     session_finished = Signal(object)
+    crash_detected = Signal(object)
 
     def __init__(self, repository: GameRepository, poll_interval: float = 0.5) -> None:
         super().__init__()
@@ -151,6 +154,59 @@ class ProcessManager(QThread):
             self._sessions.pop(session_id, None)
         if finished is not None:
             self.session_finished.emit(finished)
+            if exit_code is not None and exit_code != 0:
+                self._record_crash_details(tracked, session_id, exit_code)
+
+    def finish_all_pending(self, status: str = "launcher_shutdown") -> None:
+        """Close every tracked session, used during application shutdown."""
+        with self._lock:
+            pending = list(self._sessions.items())
+        for session_id, tracked in pending:
+            exit_code = tracked.process.poll() if tracked.process else None
+            self._repository.finish_session(
+                session_id, exit_code=exit_code, status=status
+            )
+            with self._lock:
+                self._sessions.pop(session_id, None)
+
+    def _record_crash_details(
+        self, tracked: _TrackedSession, session_id: str, exit_code: int
+    ) -> None:
+        """Enrich an unexpected exit with Windows Error Reporting findings."""
+        note = f"process exited with code {exit_code}"
+        try:
+            records = crash_detector.find_crash_records(
+                tracked.game.executable_path,
+                game_name=tracked.game.name,
+                since_minutes=10.0,
+            )
+        except (OSError, ValueError):  # pragma: no cover - diagnostics are best effort
+            logger.warning("Crash detection failed", exc_info=True)
+            records = []
+        if records:
+            record = records[0]
+            note += (
+                f" — Windows Error Reporting matched an Application Error event"
+                f" at {record.get('time', 'unknown time')}"
+            )
+            exception_code = record.get("exception_code")
+            if exception_code:
+                label = record.get("exception_label")
+                suffix = f": {label}" if label else ""
+                note += f" (exception {exception_code}{suffix})"
+        event = self._repository.add_session_event(
+            session_id, "crash", exit_code=exit_code, note=note
+        )
+        self.crash_detected.emit(
+            {
+                "session_id": session_id,
+                "game_id": tracked.game.id,
+                "game_name": tracked.game.name,
+                "exit_code": exit_code,
+                "wer_records": records,
+                "event": event.note if event is not None else note,
+            }
+        )
 
     def _discover_external_processes(self, tracked: _TrackedSession) -> None:
         """Find a store-launched game process under its install directory."""

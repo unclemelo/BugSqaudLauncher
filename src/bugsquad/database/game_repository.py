@@ -6,7 +6,13 @@ import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 
-from bugsquad.backend.games.models import Game, GameSession, LaunchProfile
+from bugsquad.backend.games.models import (
+    Game,
+    GameSession,
+    LaunchProfile,
+    QAMarker,
+    SessionEvent,
+)
 from bugsquad.database.database import Database
 
 
@@ -57,6 +63,29 @@ def _session(row: sqlite3.Row) -> GameSession:
         duration=row["duration"],
         exit_code=row["exit_code"],
         status=row["status"],
+    )
+
+
+def _event(row: sqlite3.Row) -> SessionEvent:
+    return SessionEvent(
+        id=row["id"],
+        session_id=row["session_id"],
+        game_id=row["game_id"],
+        kind=row["kind"],
+        occurred_at=row["occurred_at"],
+        process_id=row["process_id"],
+        exit_code=row["exit_code"],
+        note=row["note"],
+    )
+
+
+def _marker(row: sqlite3.Row) -> QAMarker:
+    return QAMarker(
+        id=row["id"],
+        session_id=row["session_id"],
+        game_id=row["game_id"],
+        occurred_at=row["occurred_at"],
+        note=row["note"],
     )
 
 
@@ -304,6 +333,9 @@ class GameRepository:
         session = self.get_session(session_id)
         if session is None:
             raise RuntimeError("Session was inserted but could not be loaded")
+        self._record_session_event(
+            session_id, game_id, "launch", occurred_at=started_at
+        )
         return session
 
     def finish_session(
@@ -340,6 +372,30 @@ class GameRepository:
                 "UPDATE games SET total_playtime = total_playtime + ? WHERE id = ?",
                 (duration, row["game_id"]),
             )
+            unexpected = exit_code is not None and exit_code != 0
+            note = (
+                f"exit code {exit_code}"
+                if exit_code is not None
+                else "process exit code unavailable"
+            )
+            connection.execute(
+                """INSERT INTO session_events
+                   (id, session_id, game_id, kind, occurred_at, process_id,
+                    exit_code, note)
+                   VALUES (?, ?, ?, ?, ?,
+                           (SELECT process_id FROM game_sessions WHERE id = ?),
+                           ?, ?)""",
+                (
+                    str(uuid.uuid4()),
+                    session_id,
+                    row["game_id"],
+                    "crash" if unexpected else "exit",
+                    final_time,
+                    session_id,
+                    exit_code,
+                    note if status == "exited" else f"{status}: {note}",
+                ),
+            )
         return self.get_session(session_id)
 
     def update_session_process_id(self, session_id: str, process_id: int) -> None:
@@ -364,3 +420,189 @@ class GameRepository:
                 (game_id,),
             ).fetchall()
         return [_session(row) for row in rows]
+
+    def list_all_sessions(self, limit: int = 250) -> list[GameSession]:
+        """Return the most recent sessions across every game."""
+        with self.database.connection() as connection:
+            rows = connection.execute(
+                """SELECT game_sessions.* FROM game_sessions
+                   ORDER BY (game_sessions.ended_at IS NULL) DESC,
+                            game_sessions.started_at DESC
+                   LIMIT ?""",
+                (limit,),
+            ).fetchall()
+        return [_session(row) for row in rows]
+
+    def latest_open_session(self) -> GameSession | None:
+        """Return the most recently started session that has not ended."""
+        with self.database.connection() as connection:
+            row = connection.execute(
+                """SELECT * FROM game_sessions WHERE ended_at IS NULL
+                   ORDER BY started_at DESC LIMIT 1"""
+            ).fetchone()
+        return _session(row) if row else None
+
+    def close_orphaned_sessions(self, status: str = "interrupted") -> int:
+        """Close sessions left open by an earlier launcher run.
+
+        A session only ends when the launcher's process monitor witnesses the
+        exit; if the launcher itself was killed or restarted, its open sessions
+        would otherwise claim "running" forever. The true end time is unknown,
+        so they close at their start time (zero added playtime) rather than
+        inventing a duration.
+        """
+        with self.database.connection() as connection:
+            rows = connection.execute(
+                "SELECT id, started_at FROM game_sessions WHERE ended_at IS NULL"
+            ).fetchall()
+        for row in rows:
+            self.finish_session(
+                str(row["id"]),
+                exit_code=None,
+                status=status,
+                ended_at=str(row["started_at"]),
+            )
+        return len(rows)
+
+    # -- Session timeline -------------------------------------------------
+
+    def _record_session_event(
+        self,
+        session_id: str,
+        game_id: str,
+        kind: str,
+        *,
+        occurred_at: str | None = None,
+        process_id: int | None = None,
+        exit_code: int | None = None,
+        note: str = "",
+    ) -> SessionEvent:
+        event_id = str(uuid.uuid4())
+        with self.database.connection() as connection:
+            connection.execute(
+                """INSERT INTO session_events
+                   (id, session_id, game_id, kind, occurred_at, process_id,
+                    exit_code, note)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    event_id,
+                    session_id,
+                    game_id,
+                    kind,
+                    occurred_at or _timestamp(),
+                    process_id,
+                    exit_code,
+                    note,
+                ),
+            )
+        with self.database.connection() as connection:
+            row = connection.execute(
+                "SELECT * FROM session_events WHERE id = ?", (event_id,)
+            ).fetchone()
+        if row is None:
+            raise RuntimeError("Session event was inserted but could not be loaded")
+        return _event(row)
+
+    def add_session_event(
+        self,
+        session_id: str,
+        kind: str,
+        *,
+        process_id: int | None = None,
+        exit_code: int | None = None,
+        note: str = "",
+    ) -> SessionEvent | None:
+        """Append a timeline event to an existing session."""
+        with self.database.connection() as connection:
+            row = connection.execute(
+                "SELECT game_id FROM game_sessions WHERE id = ?", (session_id,)
+            ).fetchone()
+        if row is None:
+            return None
+        return self._record_session_event(
+            session_id,
+            row["game_id"],
+            kind,
+            process_id=process_id,
+            exit_code=exit_code,
+            note=note,
+        )
+
+    def list_session_events(self, session_id: str) -> list[SessionEvent]:
+        with self.database.connection() as connection:
+            rows = connection.execute(
+                """SELECT * FROM session_events WHERE session_id = ?
+                   ORDER BY occurred_at, rowid""",
+                (session_id,),
+            ).fetchall()
+        return [_event(row) for row in rows]
+
+    # -- QA markers ---------------------------------------------------------
+
+    def add_qa_marker(self, session_id: str, note: str = "") -> QAMarker | None:
+        """Stamp a QA marker onto a session, returning the new marker."""
+        with self.database.connection() as connection:
+            row = connection.execute(
+                "SELECT game_id FROM game_sessions WHERE id = ?", (session_id,)
+            ).fetchone()
+            if row is None:
+                return None
+            marker_id = str(uuid.uuid4())
+            connection.execute(
+                """INSERT INTO qa_markers (id, session_id, game_id, occurred_at, note)
+                   VALUES (?, ?, ?, ?, ?)""",
+                (marker_id, session_id, row["game_id"], _timestamp(), note.strip()),
+            )
+        with self.database.connection() as connection:
+            marker_row = connection.execute(
+                "SELECT * FROM qa_markers WHERE id = ?", (marker_id,)
+            ).fetchone()
+        if marker_row is None:
+            raise RuntimeError("QA marker was inserted but could not be loaded")
+        return _marker(marker_row)
+
+    def list_qa_markers(self, session_id: str) -> list[QAMarker]:
+        with self.database.connection() as connection:
+            rows = connection.execute(
+                "SELECT * FROM qa_markers WHERE session_id = ?"
+                " ORDER BY occurred_at, rowid",
+                (session_id,),
+            ).fetchall()
+        return [_marker(row) for row in rows]
+
+    # -- Environment snapshots ------------------------------------------------
+
+    def save_environment_snapshot(self, session_id: str, snapshot: dict) -> None:
+        """Store one environment snapshot per session (JSON payload)."""
+        with self.database.connection() as connection:
+            row = connection.execute(
+                "SELECT game_id FROM game_sessions WHERE id = ?", (session_id,)
+            ).fetchone()
+            if row is None:
+                return
+            connection.execute(
+                """INSERT OR REPLACE INTO environment_snapshots
+                   (id, session_id, game_id, captured_at, snapshot_json)
+                   VALUES (?, ?, ?, ?, ?)""",
+                (
+                    str(uuid.uuid4()),
+                    session_id,
+                    row["game_id"],
+                    _timestamp(),
+                    json.dumps(snapshot, ensure_ascii=False),
+                ),
+            )
+
+    def get_environment_snapshot(self, session_id: str) -> dict | None:
+        with self.database.connection() as connection:
+            row = connection.execute(
+                "SELECT snapshot_json FROM environment_snapshots WHERE session_id = ?",
+                (session_id,),
+            ).fetchone()
+        if row is None:
+            return None
+        try:
+            value = json.loads(row["snapshot_json"])
+        except ValueError:
+            return None
+        return value if isinstance(value, dict) else None

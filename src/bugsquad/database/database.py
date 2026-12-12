@@ -9,7 +9,7 @@ from pathlib import Path
 class Database:
     """Manage a small SQLite database, opening short-lived connections per operation."""
 
-    SCHEMA_VERSION = 3
+    SCHEMA_VERSION = 4
 
     def __init__(self, path: Path) -> None:
         self.path = path
@@ -120,6 +120,53 @@ class Database:
                     CREATE UNIQUE INDEX games_epic_app_name_index
                         ON games(epic_app_name) WHERE epic_app_name IS NOT NULL;
                     PRAGMA user_version = 3;
+                    COMMIT;
+                    """
+                )
+                version = 3
+            if version < 4:
+                connection.executescript(
+                    """
+                    BEGIN IMMEDIATE;
+                    CREATE TABLE session_events (
+                        id TEXT PRIMARY KEY,
+                        session_id TEXT NOT NULL REFERENCES game_sessions(id) ON DELETE CASCADE,
+                        game_id TEXT NOT NULL REFERENCES games(id) ON DELETE CASCADE,
+                        kind TEXT NOT NULL,
+                        occurred_at TEXT NOT NULL,
+                        process_id INTEGER,
+                        exit_code INTEGER,
+                        note TEXT NOT NULL DEFAULT ''
+                    );
+
+                    CREATE INDEX session_events_session_index
+                        ON session_events(session_id, occurred_at);
+                    CREATE INDEX session_events_game_index
+                        ON session_events(game_id, occurred_at DESC);
+
+                    CREATE TABLE qa_markers (
+                        id TEXT PRIMARY KEY,
+                        session_id TEXT NOT NULL REFERENCES game_sessions(id) ON DELETE CASCADE,
+                        game_id TEXT NOT NULL REFERENCES games(id) ON DELETE CASCADE,
+                        occurred_at TEXT NOT NULL,
+                        note TEXT NOT NULL DEFAULT ''
+                    );
+
+                    CREATE INDEX qa_markers_session_index
+                        ON qa_markers(session_id, occurred_at);
+
+                    CREATE TABLE environment_snapshots (
+                        id TEXT PRIMARY KEY,
+                        session_id TEXT NOT NULL REFERENCES game_sessions(id) ON DELETE CASCADE,
+                        game_id TEXT NOT NULL REFERENCES games(id) ON DELETE CASCADE,
+                        captured_at TEXT NOT NULL,
+                        snapshot_json TEXT NOT NULL
+                    );
+
+                    CREATE UNIQUE INDEX environment_snapshots_session_index
+                        ON environment_snapshots(session_id);
+
+                    PRAGMA user_version = 4;
                     COMMIT;
                     """
                 )

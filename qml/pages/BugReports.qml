@@ -9,10 +9,16 @@ Item {
     id: root
     property string selectedId: ""
     property var selectedReport: ({})
+    property var attachmentList: []
+
+    function latestSessionId() {
+        return sessionTimeline.count > 0 ? sessionTimeline.first_session_id() : ""
+    }
 
     function selectReport(reportId) {
         selectedId = reportId
         selectedReport = reportId === "" ? ({}) : bugReports.report(reportId)
+        attachmentList = reportId === "" ? [] : bugReports.attachments(reportId)
     }
 
     Component.onCompleted: {
@@ -27,6 +33,7 @@ Item {
                 root.selectReport(bugReports.first_report_id())
             else if (root.selectedId !== "")
                 root.selectedReport = bugReports.report(root.selectedId)
+            root.attachmentList = root.selectedId === "" ? [] : bugReports.attachments(root.selectedId)
         }
         function onError(message) { reportError.text = message; reportError.open() }
     }
@@ -160,6 +167,9 @@ Item {
                                     color: Theme.text
                                     font.pixelSize: 13
                                     verticalAlignment: Text.AlignVCenter
+                                    HoverHandler {
+                                        cursorShape: Qt.PointingHandCursor
+                                    }
                                 }
                                 highlighted: statusCombo.highlightedIndex === index
                             }
@@ -168,7 +178,11 @@ Item {
                             onActivated: bugReports.set_status(root.selectedId, currentText)
                         }
                     }
-                    Rectangle { Layout.fillWidth: true; height: 1; color: Theme.border }
+                    Rectangle { 
+                        Layout.fillWidth: true
+                        height: 1
+                        color: Theme.border
+                    }
                     ScrollView {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
@@ -188,6 +202,35 @@ Item {
                                     spacing: 4
                                     Label { text: modelData.heading; color: Theme.muted; font.pixelSize: 16; font.bold: true }
                                     Label { text: modelData.body; color: Theme.text; font.pixelSize: 13; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+                                }
+                            }
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 4
+                                visible: root.attachmentList.length > 0
+                                Label { text: "Attachments"; color: Theme.muted; font.pixelSize: 16; font.bold: true; visible: root.attachmentList.length > 0 }
+                                Repeater {
+                                    model: root.attachmentList
+                                    delegate: ColumnLayout {
+                                        required property var modelData
+                                        Layout.fillWidth: true
+                                        spacing: 2
+                                        Label {
+                                            text: "• " + (modelData.label || modelData.kind || "attachment")
+                                            color: Theme.accent
+                                            font.pixelSize: 13
+                                            Layout.fillWidth: true
+                                        }
+                                        Label {
+                                            text: typeof modelData.body === "string"
+                                                ? modelData.body.substring(0, 240) + (modelData.body.length > 240 ? "…" : "")
+                                                : JSON.stringify(modelData.body).substring(0, 240)
+                                            color: Theme.muted
+                                            font.pixelSize: 13
+                                            wrapMode: Text.WordWrap
+                                            Layout.fillWidth: true
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -212,6 +255,19 @@ Item {
                                 color: Theme.raised
                             }
                             onClicked: exportDialog.open()
+                        }
+                        Button {
+                            text: "Attach latest session"
+                            enabled: root.selectedId !== "" && root.latestSessionId() !== ""
+                            HoverHandler { cursorShape: Qt.PointingHandCursor }
+                            background: Rectangle {
+                                radius: 5
+                                color: Theme.raised
+                            }
+                            onClicked: {
+                                bugReports.attach_session(root.selectedId, root.latestSessionId())
+                                sessionTimeline.refresh()
+                            }
                         }
                         Button {
                             text: "Delete"
