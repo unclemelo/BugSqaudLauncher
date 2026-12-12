@@ -6,6 +6,10 @@ like ``Ctrl+Shift+F9`` or ``Ctrl+Alt+M``. On any non-Windows platform the
 thread simply never registers and emits a single error signal.
 """
 
+# Win32 message-loop code intentionally touches ctypes.windll / wintypes,
+# which only exist on Windows; attribute access there is deliberate.
+# pyright: reportAttributeAccessIssue=false
+
 from __future__ import annotations
 
 import ctypes

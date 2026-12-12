@@ -1,5 +1,6 @@
 """QA marker hotkey parsing and bug report attachments."""
 
+import sys
 from pathlib import Path
 
 import pytest
@@ -8,6 +9,9 @@ from bugsquad.backend.bug_report_model import BugReportModel
 from bugsquad.core.global_hotkey import parse_accelerator
 
 
+@pytest.mark.skipif(
+    sys.platform != "win32", reason="Accelerator parsing is Windows-only"
+)
 def test_parse_accelerator_accepts_common_combinations() -> None:
     parsed = parse_accelerator("Ctrl+Shift+F9")
     assert parsed is not None
@@ -33,6 +37,7 @@ def test_parse_accelerator_accepts_common_combinations() -> None:
 
 @pytest.mark.parametrize("text", ["", "Ctrl", "Ctrl+Bogus", "++"])
 def test_parse_accelerator_rejects_invalid_input(text: str) -> None:
+    # On non-Windows platforms every accelerator parses to None.
     assert parse_accelerator(text) is None
 
 

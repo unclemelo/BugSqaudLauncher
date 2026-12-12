@@ -5,6 +5,10 @@ become ``None`` values instead of exceptions, so session recording never
 fails because of telemetry.
 """
 
+# This module probes Windows-only APIs (winreg, ctypes.windll) that do not
+# exist on other platforms; attribute access there is intentional.
+# pyright: reportAttributeAccessIssue=false
+
 from __future__ import annotations
 
 import ctypes
@@ -24,7 +28,7 @@ def _windows_version() -> dict[str, object]:
             "build": info.build,
             "product": info.product_type,
         }
-    except (OSError, ValueError, AttributeError):
+    except (AttributeError, OSError, ValueError):
         return {"name": sys.platform, "build": None, "product": None}
 
 
@@ -38,7 +42,7 @@ def _cpu_info() -> dict[str, object]:
             r"HARDWARE\DESCRIPTION\System\CentralProcessor\0",
         ) as key:
             model = winreg.QueryValueEx(key, "ProcessorNameString")[0].strip()
-    except OSError:
+    except (ImportError, OSError):
         pass
     return {
         "model": model,
@@ -82,7 +86,7 @@ def _gpu_info() -> list[dict[str, object]]:
                     )
             except OSError:
                 continue
-    except OSError:
+    except (ImportError, OSError):
         pass
     return adapters
 
