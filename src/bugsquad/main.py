@@ -54,6 +54,9 @@ def main() -> int:
     engine.rootContext().setContextProperty("fpsHeatmap", controller.fps_heatmap)
     engine.rootContext().setContextProperty("diagnosticsModel", controller.diagnostics)
     engine.rootContext().setContextProperty("bugReports", controller.bug_reports)
+    engine.rootContext().setContextProperty(
+        "sessionTimeline", controller.session_timeline
+    )
     app.aboutToQuit.connect(controller.shutdown)
     qml_file = get_qml_path()
     engine.addImportPath(str(qml_file.parent))

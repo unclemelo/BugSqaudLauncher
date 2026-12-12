@@ -6,15 +6,17 @@ import threading
 from pathlib import Path
 from subprocess import TimeoutExpired
 
+from loguru import logger
 from PySide6.QtCore import QObject, Signal
 
+from bugsquad.backend.diagnostics.environment import capture_environment
 from bugsquad.backend.games.epic import launch_epic_game
 from bugsquad.backend.games.game_launcher import (
     GameLauncher,
     GameLaunchError,
     InvalidLaunchConfigurationError,
 )
-from bugsquad.backend.games.models import GameSession, RunningGame
+from bugsquad.backend.games.models import Game, GameSession, RunningGame
 from bugsquad.backend.games.process_manager import ProcessManager
 from bugsquad.backend.games.steam import launch_steam_game
 from bugsquad.database.game_repository import GameRepository
@@ -77,6 +79,7 @@ class GameManager(QObject):
                     launch_epic_game(game.install_directory)
                 try:
                     session = self.repository.start_session(game.id, None, None)
+                    self._save_environment_snapshot(session, game)
                     self.process_manager.add_session(
                         game, session, process, external_launcher=True
                     )
@@ -116,6 +119,7 @@ class GameManager(QObject):
                 session = self.repository.start_session(
                     game.id, profile_id, process.pid
                 )
+                self._save_environment_snapshot(session, game)
                 self.process_manager.add_session(game, session, process)
             except Exception:
                 try:
@@ -135,8 +139,18 @@ class GameManager(QObject):
         """Return the current process snapshots."""
         return self.process_manager.running_games()
 
+    def _save_environment_snapshot(self, session: GameSession, game: Game) -> None:
+        """Record one environment snapshot for a new session, never raising."""
+        try:
+            self.repository.save_environment_snapshot(
+                session.id, capture_environment(game.executable_path)
+            )
+        except (OSError, ValueError, AttributeError):  # pragma: no cover
+            logger.warning("Could not capture the environment snapshot", exc_info=True)
+
     def close(self) -> None:
-        """Stop the polling thread before application shutdown."""
+        """Close tracked sessions and stop the polling thread on shutdown."""
+        self.process_manager.finish_all_pending()
         self.process_manager.stop()
 
     def launch_game_safely(self, game_id: str, profile_id: str | None = None) -> str:

@@ -179,8 +179,25 @@ Item {
     property string pendingRemoveId: ""
     Menu {
         id: storeImportMenu
+        padding: 8
+
+        background: Rectangle {
+            implicitWidth: 200
+            radius: 8
+            color: Theme.raised
+            border.color: Theme.surface
+            border.width: 1
+        }
         MenuItem {
             text: "Import from Steam"
+            background: Rectangle {
+                radius: 5
+                color: hoverSteam.hovered ? Theme.accentDark : Theme.raised
+                HoverHandler {
+                    id: hoverSteam
+                    cursorShape: Qt.PointingHandCursor
+                }
+            }
             onTriggered: {
                 steamGamePicker.model = gameLibrary.steam_games()
                 steamGamePicker.currentIndex = 0
@@ -189,6 +206,14 @@ Item {
         }
         MenuItem {
             text: "Import from Epic Games"
+            background: Rectangle {
+                radius: 5
+                color: hoverEpic.hovered ? Theme.accentDark : Theme.raised
+                HoverHandler {
+                    id: hoverEpic
+                    cursorShape: Qt.PointingHandCursor
+                }
+            }
             onTriggered: {
                 epicGamePicker.model = gameLibrary.epic_games()
                 epicGamePicker.currentIndex = 0

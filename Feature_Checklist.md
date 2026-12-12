@@ -63,54 +63,54 @@ performance data, logs, crashes, screenshots, and bug reports.
 
 ### Session Timeline
 
--   [ ] Create a unified timeline for each game session
--   [ ] Record game launch time
--   [ ] Record game exit time and total duration
--   [ ] Record process ID and process exit code
--   [ ] Record normal exits separately from unexpected exits
--   [ ] Add timestamped events to the timeline
--   [ ] Allow users to add manual notes to a session
+-   [x] Create a unified timeline for each game session
+-   [x] Record game launch time
+-   [x] Record game exit time and total duration
+-   [x] Record process ID and process exit code
+-   [x] Record normal exits separately from unexpected exits
+-   [x] Add timestamped events to the timeline
+-   [x] Allow users to add manual notes to a session
 -   [ ] Open a session's related reports, logs, and performance data
 
 ### Automatic Crash Detection
 
--   [ ] Detect when a tracked game process exits unexpectedly
--   [ ] Capture process exit code when available
--   [ ] Record the time of the crash or unexpected exit
--   [ ] Associate the event with the correct game session
--   [ ] Create a crash event without automatically submitting a bug
+-   [x] Detect when a tracked game process exits unexpectedly
+-   [x] Capture process exit code when available
+-   [x] Record the time of the crash or unexpected exit
+-   [x] Associate the event with the correct game session
+-   [x] Create a crash event without automatically submitting a bug
     report
--   [ ] Allow the user to turn a crash event into a bug report
+-   [x] Allow the user to turn a crash event into a bug report
 
 ### QA Markers
 
--   [ ] Add a configurable global hotkey for creating a QA marker
--   [ ] Record the marker timestamp against the active session
--   [ ] Allow a short note to be added to a marker
--   [ ] Display markers on the session timeline
+-   [x] Add a configurable global hotkey for creating a QA marker
+-   [x] Record the marker timestamp against the active session
+-   [x] Allow a short note to be added to a marker
+-   [x] Display markers on the session timeline
 -   [ ] Link markers to screenshots, logs, and performance data when
     available
 
 ### Environment Snapshots
 
--   [ ] Capture Windows version and build
--   [ ] Capture CPU model and core/thread counts
--   [ ] Capture GPU model and driver version
--   [ ] Capture installed system memory
--   [ ] Capture display resolution and refresh rate
--   [ ] Capture relevant launcher and game version information
--   [ ] Save a snapshot with each session
--   [ ] Allow users to review and export a snapshot
+-   [x] Capture Windows version and build
+-   [x] Capture CPU model and core/thread counts
+-   [x] Capture GPU model and driver version
+-   [x] Capture installed system memory
+-   [x] Capture display resolution and refresh rate
+-   [x] Capture relevant launcher and game version information
+-   [x] Save a snapshot with each session
+-   [x] Allow users to review and export a snapshot
 
 ### Automatic Bug Report Attachments
 
--   [ ] Attach the related game session
--   [ ] Attach environment snapshot
+-   [x] Attach the related game session
+-   [x] Attach environment snapshot
 -   [ ] Attach selected log excerpts
 -   [ ] Attach performance data when available
--   [ ] Attach crash details when available
--   [ ] Let users review attachments before exporting or sharing
--   [ ] Avoid collecting unrelated personal files or data
+-   [x] Attach crash details when available
+-   [x] Let users review attachments before exporting or sharing
+-   [x] Avoid collecting unrelated personal files or data
 
 ------------------------------------------------------------------------
 
